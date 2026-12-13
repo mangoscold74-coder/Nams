@@ -1,0 +1,1470 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+  <External>null</External>
+  <External>nil</External>
+  <Item class="Workspace" referent="RBX000001">
+    <Properties>
+      <string name="Name">Workspace</string>
+    </Properties>
+    <Item class="Part" referent="RBX000002">
+      <Properties>
+        <string name="Name">Baseplate</string>
+        <bool name="Anchored">true</bool>
+        <bool name="Locked">true</bool>
+        <Vector3 name="size">
+          <X>256</X>
+          <Y>4</Y>
+          <Z>256</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>-2</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Color3 name="Color">
+          <R>0.3500</R>
+          <G>0.3600</G>
+          <B>0.3800</B>
+        </Color3>
+        <token name="Material">272</token>
+      </Properties>
+    </Item>
+    <Item class="SpawnLocation" referent="RBX000003">
+      <Properties>
+        <string name="Name">SpawnLocation</string>
+        <bool name="Anchored">true</bool>
+        <bool name="Locked">true</bool>
+        <Vector3 name="size">
+          <X>8</X>
+          <Y>1</Y>
+          <Z>8</Z>
+        </Vector3>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>0.5</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Color3 name="Color">
+          <R>0.9000</R>
+          <G>0.9000</G>
+          <B>0.9200</B>
+        </Color3>
+        <token name="Material">272</token>
+      </Properties>
+    </Item>
+    <Item class="Folder" referent="RBX000004">
+      <Properties>
+        <string name="Name">StudioObjects</string>
+      </Properties>
+      <Item class="Part" referent="RBX000005">
+        <Properties>
+          <string name="Name">StarterBlock</string>
+          <bool name="Anchored">true</bool>
+          <Vector3 name="size">
+            <X>6</X>
+            <Y>4</Y>
+            <Z>6</Z>
+          </Vector3>
+          <CoordinateFrame name="CFrame">
+            <X>10</X>
+            <Y>2</Y>
+            <Z>-10</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <Color3 name="Color">
+            <R>0.2000</R>
+            <G>0.6500</G>
+            <B>0.9500</B>
+          </Color3>
+          <token name="Material">272</token>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Players" referent="RBX000006">
+    <Properties>
+      <string name="Name">Players</string>
+    </Properties>
+  </Item>
+  <Item class="Lighting" referent="RBX000007">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="ClockTime">14.0</float>
+      <float name="Brightness">2.0</float>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="RBX000008">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="RBX000009">
+      <Properties>
+        <string name="Name">StudioRemotes</string>
+      </Properties>
+      <Item class="RemoteEvent" referent="RBX000010">
+        <Properties>
+          <string name="Name">StudioAction</string>
+        </Properties>
+      </Item>
+      <Item class="BoolValue" referent="RBX000011">
+        <Properties>
+          <string name="Name">IsPlaying</string>
+          <bool name="Value">false</bool>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="RBX000012">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="RBX000013">
+      <Properties>
+        <string name="Name">StudioServer</string>
+        <ProtectedString name="Source"><![CDATA[
+--!strict
+-- StudioServer: Server-authoritative builder & Playtest manager for Simple Mobile Roblox Studio
+
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local Players = game:GetService("Players")
+
+-- Ensure StudioObjects folder exists
+local studioObjects = Workspace:FindFirstChild("StudioObjects")
+if not studioObjects then
+	studioObjects = Instance.new("Folder")
+	studioObjects.Name = "StudioObjects"
+	studioObjects.Parent = Workspace
+end
+
+-- Ensure Remotes & State exist
+local remotes = ReplicatedStorage:FindFirstChild("StudioRemotes")
+if not remotes then
+	remotes = Instance.new("Folder")
+	remotes.Name = "StudioRemotes"
+	remotes.Parent = ReplicatedStorage
+end
+
+local actionEvent = remotes:FindFirstChild("StudioAction") :: RemoteEvent
+if not actionEvent then
+	actionEvent = Instance.new("RemoteEvent")
+	actionEvent.Name = "StudioAction"
+	actionEvent.Parent = remotes
+end
+
+local isPlayingValue = remotes:FindFirstChild("IsPlaying") :: BoolValue
+if not isPlayingValue then
+	isPlayingValue = Instance.new("BoolValue")
+	isPlayingValue.Name = "IsPlaying"
+	isPlayingValue.Value = false
+	isPlayingValue.Parent = remotes
+end
+
+-- Setup leaderstats for Coin collectibles during Playtest
+Players.PlayerAdded:Connect(function(player: Player)
+	local leaderstats = Instance.new("Folder")
+	leaderstats.Name = "leaderstats"
+	leaderstats.Parent = player
+
+	local coins = Instance.new("IntValue")
+	coins.Name = "Coins"
+	coins.Value = 0
+	coins.Parent = leaderstats
+end)
+
+-- Helper: create a basic part
+local function makePart(name: string, size: Vector3, cframe: CFrame, color: Color3, material: Enum.Material): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = cframe
+	p.Color = color
+	p.Material = material
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	return p
+end
+
+-- Helper: spawn prefab by kind
+local function spawnItem(kind: string, spawnCF: CFrame): Instance?
+	local created: Instance? = nil
+
+	if kind == "Part" then
+		created = makePart("Part", Vector3.new(4, 2, 4), spawnCF, Color3.fromRGB(163, 162, 165), Enum.Material.SmoothPlastic)
+	elseif kind == "Sphere" then
+		local p = makePart("Sphere", Vector3.new(4, 4, 4), spawnCF, Color3.fromRGB(0, 170, 255), Enum.Material.SmoothPlastic)
+		p.Shape = Enum.PartType.Ball
+		created = p
+	elseif kind == "Cylinder" then
+		local p = makePart("Cylinder", Vector3.new(4, 4, 4), spawnCF, Color3.fromRGB(255, 170, 0), Enum.Material.SmoothPlastic)
+		p.Shape = Enum.PartType.Cylinder
+		created = p
+	elseif kind == "Wedge" then
+		local w = Instance.new("WedgePart")
+		w.Name = "Wedge"
+		w.Size = Vector3.new(4, 4, 6)
+		w.CFrame = spawnCF
+		w.Color = Color3.fromRGB(163, 162, 165)
+		w.Material = Enum.Material.SmoothPlastic
+		w.Anchored = true
+		created = w
+	elseif kind == "Spawn" then
+		local s = Instance.new("SpawnLocation")
+		s.Name = "SpawnLocation"
+		s.Size = Vector3.new(6, 1, 6)
+		s.CFrame = spawnCF
+		s.Anchored = true
+		s.Duration = 0
+		s.Color = Color3.fromRGB(230, 230, 230)
+		s.Material = Enum.Material.SmoothPlastic
+		created = s
+	elseif kind == "KillBrick" then
+		local p = makePart("LavaBrick", Vector3.new(6, 1, 6), spawnCF, Color3.fromRGB(255, 50, 50), Enum.Material.Neon)
+		p:SetAttribute("Behavior", "Kill")
+		created = p
+	elseif kind == "JumpPad" then
+		local p = makePart("JumpPad", Vector3.new(5, 1, 5), spawnCF, Color3.fromRGB(40, 230, 120), Enum.Material.Neon)
+		p:SetAttribute("Behavior", "JumpPad")
+		created = p
+	elseif kind == "Coin" then
+		local p = makePart("Coin", Vector3.new(0.6, 2.5, 2.5), spawnCF, Color3.fromRGB(255, 215, 0), Enum.Material.Neon)
+		p.Shape = Enum.PartType.Cylinder
+		p.CanCollide = false
+		p:SetAttribute("Behavior", "Coin")
+		created = p
+	elseif kind == "Lamp" then
+		local model = Instance.new("Model")
+		model.Name = "Lamp"
+		local post = makePart("Post", Vector3.new(0.8, 8, 0.8), spawnCF, Color3.fromRGB(70, 70, 75), Enum.Material.Metal)
+		post.Parent = model
+		local bulb = makePart("Bulb", Vector3.new(2, 2, 2), spawnCF * CFrame.new(0, 4.5, 0), Color3.fromRGB(255, 240, 180), Enum.Material.Neon)
+		bulb.Shape = Enum.PartType.Ball
+		local light = Instance.new("PointLight")
+		light.Range = 28
+		light.Brightness = 2
+		light.Color = Color3.fromRGB(255, 240, 200)
+		light.Parent = bulb
+		bulb.Parent = model
+		model.PrimaryPart = post
+		created = model
+	elseif kind == "Tree" then
+		local model = Instance.new("Model")
+		model.Name = "Tree"
+		local trunk = makePart("Trunk", Vector3.new(2, 6, 2), spawnCF, Color3.fromRGB(110, 75, 45), Enum.Material.Wood)
+		trunk.Parent = model
+		local leaves = makePart("Leaves", Vector3.new(7, 6, 7), spawnCF * CFrame.new(0, 5, 0), Color3.fromRGB(55, 155, 70), Enum.Material.Grass)
+		leaves.Shape = Enum.PartType.Ball
+		leaves.Parent = model
+		model.PrimaryPart = trunk
+		created = model
+	elseif kind == "House" then
+		local model = Instance.new("Model")
+		model.Name = "SimpleHouse"
+		local floor = makePart("Floor", Vector3.new(12, 1, 12), spawnCF, Color3.fromRGB(140, 110, 80), Enum.Material.WoodPlanks)
+		floor.Parent = model
+		local backWall = makePart("BackWall", Vector3.new(12, 8, 1), spawnCF * CFrame.new(0, 4.5, -5.5), Color3.fromRGB(210, 205, 195), Enum.Material.Brick)
+		backWall.Parent = model
+		local leftWall = makePart("LeftWall", Vector3.new(1, 8, 11), spawnCF * CFrame.new(-5.5, 4.5, 0), Color3.fromRGB(210, 205, 195), Enum.Material.Brick)
+		leftWall.Parent = model
+		local rightWall = makePart("RightWall", Vector3.new(1, 8, 11), spawnCF * CFrame.new(5.5, 4.5, 0), Color3.fromRGB(210, 205, 195), Enum.Material.Brick)
+		rightWall.Parent = model
+		local roof = makePart("Roof", Vector3.new(13, 1, 13), spawnCF * CFrame.new(0, 9, 0), Color3.fromRGB(165, 65, 55), Enum.Material.Slate)
+		roof.Parent = model
+		model.PrimaryPart = floor
+		created = model
+	end
+
+	if created then
+		created.Parent = studioObjects
+	end
+	return created
+end
+
+-- Playtest behaviors
+local playConnections: { RBXScriptConnection } = {}
+
+local function clearPlayConnections()
+	for _, conn in ipairs(playConnections) do
+		conn:Disconnect()
+	end
+	table.clear(playConnections)
+end
+
+local function activateBehaviors()
+	clearPlayConnections()
+	for _, desc in ipairs(studioObjects:GetDescendants()) do
+		if desc:IsA("BasePart") then
+			local behavior = desc:GetAttribute("Behavior")
+			if behavior == "Kill" then
+				table.insert(playConnections, desc.Touched:Connect(function(hit: BasePart)
+					if not isPlayingValue.Value then return end
+					local char = hit.Parent
+					local hum = char and char:FindFirstChildOfClass("Humanoid")
+					if hum and hum.Health > 0 then
+						hum.Health = 0
+					end
+				end))
+			elseif behavior == "JumpPad" then
+				local debounce: { [Model]: boolean } = {}
+				table.insert(playConnections, desc.Touched:Connect(function(hit: BasePart)
+					if not isPlayingValue.Value then return end
+					local char = hit.Parent
+					if not char or not char:IsA("Model") or debounce[char] then return end
+					local hrp = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+					if hrp then
+						debounce[char] = true
+						hrp.AssemblyLinearVelocity = Vector3.new(hrp.AssemblyLinearVelocity.X, 85, hrp.AssemblyLinearVelocity.Z)
+						task.delay(0.4, function()
+							debounce[char] = nil
+						end)
+					end
+				end))
+			elseif behavior == "Coin" then
+				local collected = false
+				table.insert(playConnections, desc.Touched:Connect(function(hit: BasePart)
+					if not isPlayingValue.Value or collected then return end
+					local char = hit.Parent
+					local player = char and Players:GetPlayerFromCharacter(char)
+					if player then
+						collected = true
+						desc.Transparency = 1
+						local ls = player:FindFirstChild("leaderstats")
+						local coins = ls and ls:FindFirstChild("Coins") :: IntValue?
+						if coins then
+							coins.Value += 1
+						end
+					end
+				end))
+			end
+		end
+	end
+end
+
+local function isValidTarget(inst: any): boolean
+	return typeof(inst) == "Instance" and inst:IsDescendantOf(studioObjects)
+end
+
+actionEvent.OnServerEvent:Connect(function(player: Player, action: string, payload: any)
+	if typeof(action) ~= "string" then return end
+	payload = payload or {}
+
+	if action == "TogglePlay" then
+		if not isPlayingValue.Value then
+			local oldSnap = ServerStorage:FindFirstChild("StudioSnapshot")
+			if oldSnap then oldSnap:Destroy() end
+			local snap = studioObjects:Clone()
+			snap.Name = "StudioSnapshot"
+			snap.Parent = ServerStorage
+
+			isPlayingValue.Value = true
+			activateBehaviors()
+
+			for _, plr in ipairs(Players:GetPlayers()) do
+				plr:LoadCharacter()
+			end
+		else
+			isPlayingValue.Value = false
+			clearPlayConnections()
+
+			local snap = ServerStorage:FindFirstChild("StudioSnapshot")
+			studioObjects:Destroy()
+			if snap then
+				local restored = snap:Clone()
+				restored.Name = "StudioObjects"
+				restored.Parent = Workspace
+				studioObjects = restored
+			else
+				local fresh = Instance.new("Folder")
+				fresh.Name = "StudioObjects"
+				fresh.Parent = Workspace
+				studioObjects = fresh
+			end
+
+			for _, plr in ipairs(Players:GetPlayers()) do
+				local ls = plr:FindFirstChild("leaderstats")
+				local coins = ls and ls:FindFirstChild("Coins") :: IntValue?
+				if coins then coins.Value = 0 end
+				plr:LoadCharacter()
+			end
+		end
+		return
+	end
+
+	if isPlayingValue.Value then return end
+
+	if action == "Spawn" then
+		local kind = tostring(payload.kind or "Part")
+		local cf = typeof(payload.cframe) == "CFrame" and payload.cframe or CFrame.new(0, 5, 0)
+		local created = spawnItem(kind, cf)
+		if created then
+			actionEvent:FireClient(player, "SelectInstance", created)
+		end
+
+	elseif action == "Transform" then
+		local target = payload.target
+		if not isValidTarget(target) then return end
+		if target:IsA("BasePart") then
+			if typeof(payload.cframe) == "CFrame" then
+				target.CFrame = payload.cframe
+			end
+			if typeof(payload.size) == "Vector3" then
+				local s = payload.size
+				target.Size = Vector3.new(
+					math.clamp(s.X, 0.5, 200),
+					math.clamp(s.Y, 0.5, 200),
+					math.clamp(s.Z, 0.5, 200)
+				)
+			end
+		elseif target:IsA("Model") then
+			if typeof(payload.cframe) == "CFrame" then
+				target:PivotTo(payload.cframe)
+			end
+		end
+
+	elseif action == "SetProperty" then
+		local target = payload.target
+		local prop = payload.prop
+		local value = payload.value
+		if not isValidTarget(target) or typeof(prop) ~= "string" then return end
+
+		if prop == "Name" and typeof(value) == "string" then
+			target.Name = string.sub(value, 1, 40)
+			return
+		end
+
+		local parts: { BasePart } = {}
+		if target:IsA("BasePart") then
+			table.insert(parts, target)
+		elseif target:IsA("Model") then
+			for _, d in ipairs(target:GetDescendants()) do
+				if d:IsA("BasePart") then
+					table.insert(parts, d)
+				end
+			end
+		end
+
+		for _, part in ipairs(parts) do
+			if prop == "Color" and typeof(value) == "Color3" then
+				part.Color = value
+			elseif prop == "Material" and typeof(value) == "EnumItem" then
+				part.Material = value :: Enum.Material
+			elseif prop == "Anchored" and typeof(value) == "boolean" then
+				part.Anchored = value
+			elseif prop == "CanCollide" and typeof(value) == "boolean" then
+				part.CanCollide = value
+			elseif prop == "Transparency" and typeof(value) == "number" then
+				part.Transparency = math.clamp(value, 0, 1)
+			end
+		end
+
+	elseif action == "Duplicate" then
+		local target = payload.target
+		if not isValidTarget(target) then return end
+		local clone = target:Clone()
+		if clone:IsA("BasePart") then
+			clone.CFrame = clone.CFrame + Vector3.new(4, 0, 0)
+		elseif clone:IsA("Model") then
+			clone:PivotTo(clone:GetPivot() + Vector3.new(4, 0, 0))
+		end
+		clone.Parent = studioObjects
+		actionEvent:FireClient(player, "SelectInstance", clone)
+
+	elseif action == "Delete" then
+		local target = payload.target
+		if isValidTarget(target) then
+			target:Destroy()
+		end
+
+	elseif action == "ClearAll" then
+		for _, child in ipairs(studioObjects:GetChildren()) do
+			child:Destroy()
+		end
+	end
+end)
+
+]]></ProtectedString>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="RBX000014">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="RBX000015">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="RBX000016">
+        <Properties>
+          <string name="Name">StudioClient</string>
+          <ProtectedString name="Source"><![CDATA[
+--!strict
+-- StudioClient: Simple & Mobile-Friendly Roblox Studio UI, Touch Camera, & 3D Gizmos
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local camera = Workspace.CurrentCamera
+
+local remotes = ReplicatedStorage:WaitForChild("StudioRemotes")
+local actionEvent = remotes:WaitForChild("StudioAction") :: RemoteEvent
+local isPlayingValue = remotes:WaitForChild("IsPlaying") :: BoolValue
+
+local function getStudioObjects(): Folder
+	return Workspace:WaitForChild("StudioObjects") :: Folder
+end
+
+-- Theme Colors (Clean Dark Roblox Studio)
+local THEME = {
+	BarBg = Color3.fromRGB(36, 36, 39),
+	PanelBg = Color3.fromRGB(43, 43, 47),
+	CardBg = Color3.fromRGB(58, 58, 64),
+	HoverBg = Color3.fromRGB(74, 74, 82),
+	Accent = Color3.fromRGB(0, 162, 255),
+	PlayGreen = Color3.fromRGB(0, 180, 95),
+	StopRed = Color3.fromRGB(220, 60, 60),
+	Text = Color3.fromRGB(242, 242, 245),
+	SubText = Color3.fromRGB(175, 175, 185),
+	Border = Color3.fromRGB(68, 68, 74),
+}
+
+-- State
+local currentTool = "Select" -- "Select" | "Move" | "Scale" | "Rotate"
+local selectedInstance: Instance? = nil
+local gridSnapOptions = { 1, 0.5, 0 }
+local gridSnapIndex = 1
+local toolboxOpen = not UserInputService.TouchEnabled
+local propsOpen = not UserInputService.TouchEnabled
+
+-- Camera State (Edit Mode)
+local camYaw = math.rad(45)
+local camPitch = math.rad(-25)
+local camPos = Vector3.new(28, 22, 28)
+local keysDown: { [Enum.KeyCode]: boolean } = {}
+local mobileMoveVec = Vector3.zero
+
+-- Helpers
+local function roundToSnap(val: number, snap: number): number
+	if snap <= 0 then return val end
+	return math.round(val / snap) * snap
+end
+
+local function roundVector3(v: Vector3, snap: number): Vector3
+	if snap <= 0 then return v end
+	return Vector3.new(roundToSnap(v.X, snap), roundToSnap(v.Y, snap), roundToSnap(v.Z, snap))
+end
+
+local function getTargetPart(inst: Instance?): BasePart?
+	if not inst then return nil end
+	if inst:IsA("BasePart") then return inst end
+	if inst:IsA("Model") then
+		return inst.PrimaryPart or inst:FindFirstChildWhichIsA("BasePart")
+	end
+	return nil
+end
+
+local function addCorner(parent: GuiObject, radius: number?)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius or 8)
+	c.Parent = parent
+end
+
+local function addStroke(parent: GuiObject, color: Color3?, thickness: number?)
+	local s = Instance.new("UIStroke")
+	s.Color = color or THEME.Border
+	s.Thickness = thickness or 1
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = parent
+end
+
+-- Build ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.Name = "SimpleMobileStudioGui"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = playerGui
+
+-- Selection Highlight
+local selectionBox = Instance.new("SelectionBox")
+selectionBox.Color3 = THEME.Accent
+selectionBox.LineThickness = 0.08
+selectionBox.SurfaceTransparency = 0.85
+selectionBox.SurfaceColor3 = THEME.Accent
+selectionBox.Parent = gui
+
+-- 3D Handles (Move / Scale / Rotate)
+local moveHandles = Instance.new("Handles")
+moveHandles.Name = "MoveHandles"
+moveHandles.Style = Enum.HandlesStyle.Movement
+moveHandles.Visible = false
+moveHandles.Parent = gui
+
+local scaleHandles = Instance.new("Handles")
+scaleHandles.Name = "ScaleHandles"
+scaleHandles.Style = Enum.HandlesStyle.Resize
+scaleHandles.Visible = false
+scaleHandles.Parent = gui
+
+local rotateHandles = Instance.new("ArcHandles")
+rotateHandles.Name = "RotateHandles"
+rotateHandles.Visible = false
+rotateHandles.Parent = gui
+
+-- Top Toolbar
+local topBar = Instance.new("Frame")
+topBar.Name = "TopBar"
+topBar.Size = UDim2.new(1, 0, 0, 56)
+topBar.Position = UDim2.new(0, 0, 0, 0)
+topBar.BackgroundColor3 = THEME.BarBg
+topBar.BorderSizePixel = 0
+topBar.Parent = gui
+
+local topPadding = Instance.new("UIPadding")
+topPadding.PaddingTop = UDim.new(0, 8)
+topPadding.PaddingBottom = UDim.new(0, 6)
+topPadding.PaddingLeft = UDim.new(0, 10)
+topPadding.PaddingRight = UDim.new(0, 10)
+topPadding.Parent = topBar
+
+local topScroll = Instance.new("ScrollingFrame")
+topScroll.Name = "ToolScroll"
+topScroll.Size = UDim2.new(1, -96, 1, 0)
+topScroll.BackgroundTransparency = 1
+topScroll.BorderSizePixel = 0
+topScroll.ScrollBarThickness = 3
+topScroll.ScrollingDirection = Enum.ScrollingDirection.X
+topScroll.AutomaticCanvasSize = Enum.AutomaticSize.X
+topScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+topScroll.Parent = topBar
+
+local topLayout = Instance.new("UIListLayout")
+topLayout.FillDirection = Enum.FillDirection.Horizontal
+topLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+topLayout.Padding = UDim.new(0, 6)
+topLayout.Parent = topScroll
+
+-- Play / Stop Button
+local playBtn = Instance.new("TextButton")
+playBtn.Name = "PlayButton"
+playBtn.Size = UDim2.new(0, 86, 1, 0)
+playBtn.Position = UDim2.new(1, -86, 0, 0)
+playBtn.BackgroundColor3 = THEME.PlayGreen
+playBtn.Text = "▶ Play"
+playBtn.TextColor3 = Color3.new(1, 1, 1)
+playBtn.Font = Enum.Font.GothamBold
+playBtn.TextSize = 15
+playBtn.Parent = topBar
+addCorner(playBtn, 8)
+
+local toolButtons: { [string]: TextButton } = {}
+
+local function makeTopBtn(text: string, width: number?, bg: Color3?): TextButton
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0, width or 68, 1, -2)
+	btn.BackgroundColor3 = bg or THEME.CardBg
+	btn.Text = text
+	btn.TextColor3 = THEME.Text
+	btn.Font = Enum.Font.GothamSemibold
+	btn.TextSize = 13
+	btn.AutoButtonColor = true
+	btn.Parent = topScroll
+	addCorner(btn, 8)
+	return btn
+end
+
+local btnToolboxToggle = makeTopBtn("Toolbox", 74)
+local btnSelect = makeTopBtn("Select", 64)
+local btnMove = makeTopBtn("Move", 62)
+local btnScale = makeTopBtn("Scale", 62)
+local btnRotate = makeTopBtn("Rotate", 64)
+local btnSnap = makeTopBtn("Snap: 1", 72)
+local btnAddPart = makeTopBtn("+ Part", 68, Color3.fromRGB(45, 115, 200))
+local btnColor = makeTopBtn("Color", 62)
+local btnMaterial = makeTopBtn("Material", 72)
+local btnClone = makeTopBtn("Clone", 62)
+local btnDelete = makeTopBtn("Delete", 64, Color3.fromRGB(165, 55, 55))
+local btnPropsToggle = makeTopBtn("Props", 64)
+
+toolButtons["Select"] = btnSelect
+toolButtons["Move"] = btnMove
+toolButtons["Scale"] = btnScale
+toolButtons["Rotate"] = btnRotate
+
+-- Left Panel: Toolbox
+local toolboxPanel = Instance.new("Frame")
+toolboxPanel.Name = "ToolboxPanel"
+toolboxPanel.Size = UDim2.new(0, 190, 1, -64)
+toolboxPanel.Position = UDim2.new(0, 6, 0, 60)
+toolboxPanel.BackgroundColor3 = THEME.PanelBg
+toolboxPanel.BackgroundTransparency = 0.05
+toolboxPanel.Visible = toolboxOpen
+toolboxPanel.Parent = gui
+addCorner(toolboxPanel, 10)
+addStroke(toolboxPanel)
+
+local tbTitle = Instance.new("TextLabel")
+tbTitle.Size = UDim2.new(1, -16, 0, 32)
+tbTitle.Position = UDim2.new(0, 10, 0, 4)
+tbTitle.BackgroundTransparency = 1
+tbTitle.Text = "Toolbox"
+tbTitle.TextXAlignment = Enum.TextXAlignment.Left
+tbTitle.TextColor3 = THEME.Text
+tbTitle.Font = Enum.Font.GothamBold
+tbTitle.TextSize = 15
+tbTitle.Parent = toolboxPanel
+
+local tbScroll = Instance.new("ScrollingFrame")
+tbScroll.Size = UDim2.new(1, -12, 1, -42)
+tbScroll.Position = UDim2.new(0, 6, 0, 38)
+tbScroll.BackgroundTransparency = 1
+tbScroll.BorderSizePixel = 0
+tbScroll.ScrollBarThickness = 4
+tbScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+tbScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+tbScroll.Parent = toolboxPanel
+
+local tbGrid = Instance.new("UIGridLayout")
+tbGrid.CellSize = UDim2.new(0.47, 0, 0, 56)
+tbGrid.CellPadding = UDim2.new(0.05, 0, 0, 8)
+tbGrid.Parent = tbScroll
+
+local TOOLBOX_ITEMS = {
+	{ label = "Block", kind = "Part", color = Color3.fromRGB(150, 150, 155) },
+	{ label = "Wedge", kind = "Wedge", color = Color3.fromRGB(130, 150, 175) },
+	{ label = "Sphere", kind = "Sphere", color = Color3.fromRGB(70, 165, 235) },
+	{ label = "Cylinder", kind = "Cylinder", color = Color3.fromRGB(235, 165, 65) },
+	{ label = "Spawn", kind = "Spawn", color = Color3.fromRGB(210, 210, 215) },
+	{ label = "Tree", kind = "Tree", color = Color3.fromRGB(65, 160, 75) },
+	{ label = "House", kind = "House", color = Color3.fromRGB(185, 95, 75) },
+	{ label = "Lamp", kind = "Lamp", color = Color3.fromRGB(240, 215, 110) },
+	{ label = "Jump Pad", kind = "JumpPad", color = Color3.fromRGB(50, 210, 120) },
+	{ label = "Lava Brick", kind = "KillBrick", color = Color3.fromRGB(225, 60, 60) },
+	{ label = "Coin", kind = "Coin", color = Color3.fromRGB(245, 200, 45) },
+}
+
+local function getSpawnCFrame(): CFrame
+	local look = camera.CFrame.LookVector
+	local pos = camera.CFrame.Position + look * 16
+	local snap = gridSnapOptions[gridSnapIndex]
+	return CFrame.new(roundVector3(Vector3.new(pos.X, math.max(2, pos.Y), pos.Z), snap))
+end
+
+for _, item in ipairs(TOOLBOX_ITEMS) do
+	local card = Instance.new("TextButton")
+	card.BackgroundColor3 = THEME.CardBg
+	card.Text = item.label
+	card.TextColor3 = THEME.Text
+	card.Font = Enum.Font.GothamSemibold
+	card.TextSize = 13
+	card.TextWrapped = true
+	card.Parent = tbScroll
+	addCorner(card, 8)
+	addStroke(card, item.color, 1.5)
+
+	card.MouseButton1Click:Connect(function()
+		actionEvent:FireServer("Spawn", { kind = item.kind, cframe = getSpawnCFrame() })
+	end)
+end
+
+local clearBtn = Instance.new("TextButton")
+clearBtn.BackgroundColor3 = Color3.fromRGB(145, 45, 45)
+clearBtn.Text = "Clear All"
+clearBtn.TextColor3 = Color3.new(1, 1, 1)
+clearBtn.Font = Enum.Font.GothamBold
+clearBtn.TextSize = 13
+clearBtn.Parent = tbScroll
+addCorner(clearBtn, 8)
+clearBtn.MouseButton1Click:Connect(function()
+	actionEvent:FireServer("ClearAll", {})
+end)
+
+-- Right Panel: Explorer & Properties
+local rightPanel = Instance.new("Frame")
+rightPanel.Name = "RightPanel"
+rightPanel.Size = UDim2.new(0, 205, 1, -64)
+rightPanel.Position = UDim2.new(1, -211, 0, 60)
+rightPanel.BackgroundColor3 = THEME.PanelBg
+rightPanel.BackgroundTransparency = 0.05
+rightPanel.Visible = propsOpen
+rightPanel.Parent = gui
+addCorner(rightPanel, 10)
+addStroke(rightPanel)
+
+local expTitle = Instance.new("TextLabel")
+expTitle.Size = UDim2.new(1, -16, 0, 28)
+expTitle.Position = UDim2.new(0, 10, 0, 4)
+expTitle.BackgroundTransparency = 1
+expTitle.Text = "Explorer"
+expTitle.TextXAlignment = Enum.TextXAlignment.Left
+expTitle.TextColor3 = THEME.Text
+expTitle.Font = Enum.Font.GothamBold
+expTitle.TextSize = 14
+expTitle.Parent = rightPanel
+
+local expScroll = Instance.new("ScrollingFrame")
+expScroll.Size = UDim2.new(1, -12, 0.42, 0)
+expScroll.Position = UDim2.new(0, 6, 0, 32)
+expScroll.BackgroundColor3 = THEME.BarBg
+expScroll.BorderSizePixel = 0
+expScroll.ScrollBarThickness = 4
+expScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+expScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+expScroll.Parent = rightPanel
+addCorner(expScroll, 6)
+
+local expLayout = Instance.new("UIListLayout")
+expLayout.Padding = UDim.new(0, 3)
+expLayout.Parent = expScroll
+
+local propTitle = Instance.new("TextLabel")
+propTitle.Size = UDim2.new(1, -16, 0, 28)
+propTitle.Position = UDim2.new(0, 10, 0.48, 4)
+propTitle.BackgroundTransparency = 1
+propTitle.Text = "Properties"
+propTitle.TextXAlignment = Enum.TextXAlignment.Left
+propTitle.TextColor3 = THEME.Text
+propTitle.Font = Enum.Font.GothamBold
+propTitle.TextSize = 14
+propTitle.Parent = rightPanel
+
+local propScroll = Instance.new("ScrollingFrame")
+propScroll.Size = UDim2.new(1, -12, 0.48, -32)
+propScroll.Position = UDim2.new(0, 6, 0.48, 32)
+propScroll.BackgroundTransparency = 1
+propScroll.BorderSizePixel = 0
+propScroll.ScrollBarThickness = 4
+propScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+propScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+propScroll.Parent = rightPanel
+
+local propLayout = Instance.new("UIListLayout")
+propLayout.Padding = UDim.new(0, 6)
+propLayout.Parent = propScroll
+
+-- Properties Controls
+local nameBox = Instance.new("TextBox")
+nameBox.Size = UDim2.new(1, 0, 0, 34)
+nameBox.BackgroundColor3 = THEME.CardBg
+nameBox.Text = "Nothing Selected"
+nameBox.TextColor3 = THEME.Text
+nameBox.Font = Enum.Font.Gotham
+nameBox.TextSize = 13
+nameBox.ClearTextOnFocus = false
+nameBox.Parent = propScroll
+addCorner(nameBox, 6)
+
+local anchoredBtn = Instance.new("TextButton")
+anchoredBtn.Size = UDim2.new(1, 0, 0, 34)
+anchoredBtn.BackgroundColor3 = THEME.CardBg
+anchoredBtn.Text = "Anchored: true"
+anchoredBtn.TextColor3 = THEME.Text
+anchoredBtn.Font = Enum.Font.GothamSemibold
+anchoredBtn.TextSize = 13
+anchoredBtn.Parent = propScroll
+addCorner(anchoredBtn, 6)
+
+local collideBtn = Instance.new("TextButton")
+collideBtn.Size = UDim2.new(1, 0, 0, 34)
+collideBtn.BackgroundColor3 = THEME.CardBg
+collideBtn.Text = "CanCollide: true"
+collideBtn.TextColor3 = THEME.Text
+collideBtn.Font = Enum.Font.GothamSemibold
+collideBtn.TextSize = 13
+collideBtn.Parent = propScroll
+addCorner(collideBtn, 6)
+
+local transBtn = Instance.new("TextButton")
+transBtn.Size = UDim2.new(1, 0, 0, 34)
+transBtn.BackgroundColor3 = THEME.CardBg
+transBtn.Text = "Transparency: 0"
+transBtn.TextColor3 = THEME.Text
+transBtn.Font = Enum.Font.GothamSemibold
+transBtn.TextSize = 13
+transBtn.Parent = propScroll
+addCorner(transBtn, 6)
+
+-- Color & Material Picker Modal
+local pickerModal = Instance.new("Frame")
+pickerModal.Name = "PickerModal"
+pickerModal.Size = UDim2.new(0, 260, 0, 240)
+pickerModal.Position = UDim2.new(0.5, -130, 0.5, -120)
+pickerModal.BackgroundColor3 = THEME.PanelBg
+pickerModal.Visible = false
+pickerModal.ZIndex = 20
+pickerModal.Parent = gui
+addCorner(pickerModal, 12)
+addStroke(pickerModal, THEME.Accent, 2)
+
+local pickerTitle = Instance.new("TextLabel")
+pickerTitle.Size = UDim2.new(1, -50, 0, 36)
+pickerTitle.Position = UDim2.new(0, 12, 0, 4)
+pickerTitle.BackgroundTransparency = 1
+pickerTitle.Text = "Pick Color"
+pickerTitle.TextXAlignment = Enum.TextXAlignment.Left
+pickerTitle.TextColor3 = THEME.Text
+pickerTitle.Font = Enum.Font.GothamBold
+pickerTitle.TextSize = 15
+pickerTitle.ZIndex = 21
+pickerTitle.Parent = pickerModal
+
+local pickerClose = Instance.new("TextButton")
+pickerClose.Size = UDim2.new(0, 34, 0, 30)
+pickerClose.Position = UDim2.new(1, -40, 0, 6)
+pickerClose.BackgroundColor3 = THEME.StopRed
+pickerClose.Text = "✕"
+pickerClose.TextColor3 = Color3.new(1, 1, 1)
+pickerClose.Font = Enum.Font.GothamBold
+pickerClose.TextSize = 14
+pickerClose.ZIndex = 21
+pickerClose.Parent = pickerModal
+addCorner(pickerClose, 6)
+pickerClose.MouseButton1Click:Connect(function()
+	pickerModal.Visible = false
+end)
+
+local pickerGridFrame = Instance.new("ScrollingFrame")
+pickerGridFrame.Size = UDim2.new(1, -16, 1, -48)
+pickerGridFrame.Position = UDim2.new(0, 8, 0, 42)
+pickerGridFrame.BackgroundTransparency = 1
+pickerGridFrame.BorderSizePixel = 0
+pickerGridFrame.ScrollBarThickness = 4
+pickerGridFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+pickerGridFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+pickerGridFrame.ZIndex = 21
+pickerGridFrame.Parent = pickerModal
+
+local pickerGrid = Instance.new("UIGridLayout")
+pickerGrid.CellSize = UDim2.new(0, 52, 0, 42)
+pickerGrid.CellPadding = UDim2.new(0, 6, 0, 6)
+pickerGrid.Parent = pickerGridFrame
+
+local PALETTE = {
+	Color3.fromRGB(235, 65, 65), Color3.fromRGB(245, 140, 45), Color3.fromRGB(245, 210, 50), Color3.fromRGB(70, 200, 95),
+	Color3.fromRGB(45, 195, 205), Color3.fromRGB(45, 130, 240), Color3.fromRGB(145, 85, 235), Color3.fromRGB(235, 90, 175),
+	Color3.fromRGB(255, 255, 255), Color3.fromRGB(185, 185, 190), Color3.fromRGB(105, 105, 112), Color3.fromRGB(35, 35, 40),
+	Color3.fromRGB(125, 80, 45), Color3.fromRGB(255, 200, 160), Color3.fromRGB(115, 230, 160), Color3.fromRGB(0, 255, 255),
+}
+
+local MATERIALS = {
+	{ name = "Smooth", mat = Enum.Material.SmoothPlastic },
+	{ name = "Plastic", mat = Enum.Material.Plastic },
+	{ name = "Wood", mat = Enum.Material.Wood },
+	{ name = "Metal", mat = Enum.Material.Metal },
+	{ name = "Grass", mat = Enum.Material.Grass },
+	{ name = "Neon", mat = Enum.Material.Neon },
+	{ name = "Glass", mat = Enum.Material.Glass },
+	{ name = "Brick", mat = Enum.Material.Brick },
+	{ name = "Slate", mat = Enum.Material.Slate },
+}
+
+local function openPicker(mode: string)
+	for _, c in ipairs(pickerGridFrame:GetChildren()) do
+		if c:IsA("GuiObject") then c:Destroy() end
+	end
+	if mode == "Color" then
+		pickerTitle.Text = "Pick Color"
+		pickerGrid.CellSize = UDim2.new(0, 54, 0, 42)
+		for _, col in ipairs(PALETTE) do
+			local b = Instance.new("TextButton")
+			b.BackgroundColor3 = col
+			b.Text = ""
+			b.ZIndex = 22
+			b.Parent = pickerGridFrame
+			addCorner(b, 8)
+			b.MouseButton1Click:Connect(function()
+				if selectedInstance then
+					actionEvent:FireServer("SetProperty", { target = selectedInstance, prop = "Color", value = col })
+				end
+				pickerModal.Visible = false
+			end)
+		end
+	else
+		pickerTitle.Text = "Pick Material"
+		pickerGrid.CellSize = UDim2.new(0, 74, 0, 40)
+		for _, m in ipairs(MATERIALS) do
+			local b = Instance.new("TextButton")
+			b.BackgroundColor3 = THEME.CardBg
+			b.Text = m.name
+			b.TextColor3 = THEME.Text
+			b.Font = Enum.Font.GothamSemibold
+			b.TextSize = 12
+			b.ZIndex = 22
+			b.Parent = pickerGridFrame
+			addCorner(b, 8)
+			b.MouseButton1Click:Connect(function()
+				if selectedInstance then
+					actionEvent:FireServer("SetProperty", { target = selectedInstance, prop = "Material", value = m.mat })
+				end
+				pickerModal.Visible = false
+			end)
+		end
+	end
+	pickerModal.Visible = true
+end
+
+-- Mobile On-Screen Camera Fly Pad (Bottom-Left)
+local flyPad = Instance.new("Frame")
+flyPad.Name = "MobileFlyPad"
+flyPad.Size = UDim2.new(0, 152, 0, 112)
+flyPad.Position = UDim2.new(0, 12, 1, -124)
+flyPad.BackgroundColor3 = THEME.BarBg
+flyPad.BackgroundTransparency = 0.25
+flyPad.Parent = gui
+addCorner(flyPad, 12)
+
+local function makeFlyBtn(label: string, pos: UDim2, dir: Vector3)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(0, 34, 0, 32)
+	b.Position = pos
+	b.BackgroundColor3 = THEME.CardBg
+	b.Text = label
+	b.TextColor3 = THEME.Text
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 14
+	b.Parent = flyPad
+	addCorner(b, 6)
+	b.InputBegan:Connect(function(inp)
+		if inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseButton1 then
+			mobileMoveVec += dir
+		end
+	end)
+	b.InputEnded:Connect(function(inp)
+		if inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseButton1 then
+			mobileMoveVec -= dir
+		end
+	end)
+end
+
+makeFlyBtn("▲", UDim2.new(0, 40, 0, 6), Vector3.new(0, 0, 1))
+makeFlyBtn("▼", UDim2.new(0, 40, 0, 74), Vector3.new(0, 0, -1))
+makeFlyBtn("◀", UDim2.new(0, 4, 0, 40), Vector3.new(-1, 0, 0))
+makeFlyBtn("▶", UDim2.new(0, 76, 0, 40), Vector3.new(1, 0, 0))
+makeFlyBtn("Up", UDim2.new(0, 114, 0, 14), Vector3.new(0, 1, 0))
+makeFlyBtn("Dn", UDim2.new(0, 114, 0, 64), Vector3.new(0, -1, 0))
+
+-- Selection & Gizmo Sync
+local function updatePropertiesUI()
+	local part = getTargetPart(selectedInstance)
+	if not selectedInstance or not selectedInstance.Parent or not part then
+		nameBox.Text = "Nothing Selected"
+		anchoredBtn.Text = "Anchored: -"
+		collideBtn.Text = "CanCollide: -"
+		transBtn.Text = "Transparency: -"
+		return
+	end
+	nameBox.Text = selectedInstance.Name
+	anchoredBtn.Text = "Anchored: " .. tostring(part.Anchored)
+	collideBtn.Text = "CanCollide: " .. tostring(part.CanCollide)
+	transBtn.Text = string.format("Transparency: %.2f", part.Transparency)
+end
+
+local function updateGizmos()
+	local part = getTargetPart(selectedInstance)
+	local editing = not isPlayingValue.Value
+	selectionBox.Adornee = (editing and selectedInstance) or nil
+	moveHandles.Visible = editing and currentTool == "Move" and part ~= nil
+	moveHandles.Adornee = part
+	scaleHandles.Visible = editing and currentTool == "Scale" and part ~= nil
+	scaleHandles.Adornee = part
+	rotateHandles.Visible = editing and currentTool == "Rotate" and part ~= nil
+	rotateHandles.Adornee = part
+end
+
+local function setSelected(inst: Instance?)
+	selectedInstance = inst
+	updateGizmos()
+	updatePropertiesUI()
+end
+
+local function setTool(toolName: string)
+	currentTool = toolName
+	for name, btn in pairs(toolButtons) do
+		btn.BackgroundColor3 = (name == toolName) and THEME.Accent or THEME.CardBg
+	end
+	updateGizmos()
+end
+
+-- Explorer Refresh
+local function refreshExplorer()
+	for _, c in ipairs(expScroll:GetChildren()) do
+		if c:IsA("TextButton") then c:Destroy() end
+	end
+	local objs = getStudioObjects()
+	for _, child in ipairs(objs:GetChildren()) do
+		local row = Instance.new("TextButton")
+		row.Size = UDim2.new(1, -6, 0, 28)
+		row.BackgroundColor3 = (child == selectedInstance) and THEME.Accent or THEME.CardBg
+		row.Text = "  " .. child.Name
+		row.TextXAlignment = Enum.TextXAlignment.Left
+		row.TextColor3 = THEME.Text
+		row.Font = Enum.Font.Gotham
+		row.TextSize = 13
+		row.Parent = expScroll
+		addCorner(row, 5)
+		row.MouseButton1Click:Connect(function()
+			setSelected(child)
+			refreshExplorer()
+			local p = getTargetPart(child)
+			if p then
+				camPos = p.Position - camera.CFrame.LookVector * 18
+			end
+		end)
+	end
+end
+
+-- Connect TopBar Buttons
+btnToolboxToggle.MouseButton1Click:Connect(function()
+	toolboxOpen = not toolboxOpen
+	toolboxPanel.Visible = toolboxOpen
+end)
+
+btnPropsToggle.MouseButton1Click:Connect(function()
+	propsOpen = not propsOpen
+	rightPanel.Visible = propsOpen
+end)
+
+btnSelect.MouseButton1Click:Connect(function() setTool("Select") end)
+btnMove.MouseButton1Click:Connect(function() setTool("Move") end)
+btnScale.MouseButton1Click:Connect(function() setTool("Scale") end)
+btnRotate.MouseButton1Click:Connect(function() setTool("Rotate") end)
+
+btnSnap.MouseButton1Click:Connect(function()
+	gridSnapIndex = (gridSnapIndex % #gridSnapOptions) + 1
+	local s = gridSnapOptions[gridSnapIndex]
+	btnSnap.Text = s > 0 and ("Snap: " .. tostring(s)) or "Snap: Free"
+end)
+
+btnAddPart.MouseButton1Click:Connect(function()
+	actionEvent:FireServer("Spawn", { kind = "Part", cframe = getSpawnCFrame() })
+end)
+
+btnColor.MouseButton1Click:Connect(function() openPicker("Color") end)
+btnMaterial.MouseButton1Click:Connect(function() openPicker("Material") end)
+
+btnClone.MouseButton1Click:Connect(function()
+	if selectedInstance then
+		actionEvent:FireServer("Duplicate", { target = selectedInstance })
+	end
+end)
+
+btnDelete.MouseButton1Click:Connect(function()
+	if selectedInstance then
+		actionEvent:FireServer("Delete", { target = selectedInstance })
+		setSelected(nil)
+	end
+end)
+
+playBtn.MouseButton1Click:Connect(function()
+	actionEvent:FireServer("TogglePlay", {})
+end)
+
+-- Property Buttons
+nameBox.FocusLost:Connect(function()
+	if selectedInstance and nameBox.Text ~= "" then
+		actionEvent:FireServer("SetProperty", { target = selectedInstance, prop = "Name", value = nameBox.Text })
+	end
+end)
+
+anchoredBtn.MouseButton1Click:Connect(function()
+	local part = getTargetPart(selectedInstance)
+	if selectedInstance and part then
+		actionEvent:FireServer("SetProperty", { target = selectedInstance, prop = "Anchored", value = not part.Anchored })
+	end
+end)
+
+collideBtn.MouseButton1Click:Connect(function()
+	local part = getTargetPart(selectedInstance)
+	if selectedInstance and part then
+		actionEvent:FireServer("SetProperty", { target = selectedInstance, prop = "CanCollide", value = not part.CanCollide })
+	end
+end)
+
+transBtn.MouseButton1Click:Connect(function()
+	local part = getTargetPart(selectedInstance)
+	if selectedInstance and part then
+		local nextT = (part.Transparency + 0.25)
+		if nextT > 1.01 then nextT = 0 end
+		actionEvent:FireServer("SetProperty", { target = selectedInstance, prop = "Transparency", value = nextT })
+	end
+end)
+
+-- Handle Dragging (Move / Scale / Rotate)
+local dragStartCF: CFrame? = nil
+local dragStartSize: Vector3? = nil
+
+moveHandles.MouseButton1Down:Connect(function()
+	local part = getTargetPart(selectedInstance)
+	if part then dragStartCF = (selectedInstance:IsA("Model") and selectedInstance:GetPivot()) or part.CFrame end
+end)
+
+moveHandles.MouseDrag:Connect(function(face: Enum.NormalId, distance: number)
+	if not selectedInstance or not dragStartCF then return end
+	local snap = gridSnapOptions[gridSnapIndex]
+	local d = roundToSnap(distance, snap)
+	local dir = Vector3.FromNormalId(face)
+	local newCF = dragStartCF * CFrame.new(dir * d)
+	if selectedInstance:IsA("BasePart") then
+		selectedInstance.CFrame = newCF
+	elseif selectedInstance:IsA("Model") then
+		selectedInstance:PivotTo(newCF)
+	end
+end)
+
+moveHandles.MouseButton1Up:Connect(function()
+	local part = getTargetPart(selectedInstance)
+	if selectedInstance and part then
+		local cf = (selectedInstance:IsA("Model") and selectedInstance:GetPivot()) or part.CFrame
+		actionEvent:FireServer("Transform", { target = selectedInstance, cframe = cf })
+	end
+	dragStartCF = nil
+end)
+
+scaleHandles.MouseButton1Down:Connect(function()
+	if selectedInstance and selectedInstance:IsA("BasePart") then
+		dragStartCF = selectedInstance.CFrame
+		dragStartSize = selectedInstance.Size
+	end
+end)
+
+scaleHandles.MouseDrag:Connect(function(face: Enum.NormalId, distance: number)
+	if not selectedInstance or not selectedInstance:IsA("BasePart") or not dragStartCF or not dragStartSize then return end
+	local snap = gridSnapOptions[gridSnapIndex]
+	local d = roundToSnap(distance, snap)
+	local axis = Vector3.FromNormalId(face)
+	local absAxis = Vector3.new(math.abs(axis.X), math.abs(axis.Y), math.abs(axis.Z))
+	local newSize = dragStartSize + absAxis * d
+	newSize = Vector3.new(math.max(0.5, newSize.X), math.max(0.5, newSize.Y), math.max(0.5, newSize.Z))
+	local actualDelta = (newSize - dragStartSize)
+	local offset = axis * (actualDelta:Dot(absAxis) * 0.5)
+	selectedInstance.Size = newSize
+	selectedInstance.CFrame = dragStartCF * CFrame.new(offset)
+end)
+
+scaleHandles.MouseButton1Up:Connect(function()
+	if selectedInstance and selectedInstance:IsA("BasePart") then
+		actionEvent:FireServer("Transform", { target = selectedInstance, cframe = selectedInstance.CFrame, size = selectedInstance.Size })
+	end
+	dragStartCF = nil
+	dragStartSize = nil
+end)
+
+rotateHandles.MouseButton1Down:Connect(function()
+	local part = getTargetPart(selectedInstance)
+	if part then dragStartCF = (selectedInstance:IsA("Model") and selectedInstance:GetPivot()) or part.CFrame end
+end)
+
+rotateHandles.MouseDrag:Connect(function(axis: Enum.Axis, relativeAngle: number)
+	if not selectedInstance or not dragStartCF then return end
+	local step = math.rad(15)
+	local snapped = math.round(relativeAngle / step) * step
+	local rotCF = CFrame.identity
+	if axis == Enum.Axis.X then rotCF = CFrame.Angles(snapped, 0, 0)
+	elseif axis == Enum.Axis.Y then rotCF = CFrame.Angles(0, snapped, 0)
+	elseif axis == Enum.Axis.Z then rotCF = CFrame.Angles(0, 0, snapped) end
+	local newCF = dragStartCF * rotCF
+	if selectedInstance:IsA("BasePart") then
+		selectedInstance.CFrame = newCF
+	elseif selectedInstance:IsA("Model") then
+		selectedInstance:PivotTo(newCF)
+	end
+end)
+
+rotateHandles.MouseButton1Up:Connect(function()
+	local part = getTargetPart(selectedInstance)
+	if selectedInstance and part then
+		local cf = (selectedInstance:IsA("Model") and selectedInstance:GetPivot()) or part.CFrame
+		actionEvent:FireServer("Transform", { target = selectedInstance, cframe = cf })
+	end
+	dragStartCF = nil
+end)
+
+-- Tap / Click to Select in 3D World
+local touchStartPos: Vector2? = nil
+local touchMoved = false
+local isRightDragging = false
+
+local function trySelectAtScreenPos(pos: Vector2)
+	if isPlayingValue.Value then return end
+	local ray = camera:ViewportPointToRay(pos.X, pos.Y)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { getStudioObjects() }
+	local result = Workspace:Raycast(ray.Origin, ray.Direction * 500, params)
+	if result and result.Instance then
+		local hit: Instance = result.Instance
+		while hit.Parent and hit.Parent ~= getStudioObjects() do
+			hit = hit.Parent
+		end
+		setSelected(hit)
+		refreshExplorer()
+	else
+		setSelected(nil)
+		refreshExplorer()
+	end
+end
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+	if input.KeyCode ~= Enum.KeyCode.Unknown then
+		keysDown[input.KeyCode] = true
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then
+		isRightDragging = true
+	elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		touchStartPos = Vector2.new(input.Position.X, input.Position.Y)
+		touchMoved = false
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input, gameProcessed)
+	if isPlayingValue.Value or gameProcessed then return end
+	if input.UserInputType == Enum.UserInputType.MouseMovement and isRightDragging then
+		camYaw -= input.Delta.X * 0.005
+		camPitch = math.clamp(camPitch - input.Delta.Y * 0.005, math.rad(-80), math.rad(80))
+	elseif input.UserInputType == Enum.UserInputType.Touch then
+		if input.Delta.Magnitude > 2 then
+			touchMoved = true
+			camYaw -= input.Delta.X * 0.006
+			camPitch = math.clamp(camPitch - input.Delta.Y * 0.006, math.rad(-80), math.rad(80))
+		end
+	elseif input.UserInputType == Enum.UserInputType.MouseWheel then
+		camPos += camera.CFrame.LookVector * (input.Position.Z * 5)
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input, gameProcessed)
+	if input.KeyCode ~= Enum.KeyCode.Unknown then
+		keysDown[input.KeyCode] = nil
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then
+		isRightDragging = false
+	elseif (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) and not gameProcessed then
+		if not touchMoved and touchStartPos then
+			trySelectAtScreenPos(Vector2.new(input.Position.X, input.Position.Y))
+		end
+		touchStartPos = nil
+	end
+end)
+
+UserInputService.TouchPinch:Connect(function(_, scale, _, state, gameProcessed)
+	if isPlayingValue.Value or gameProcessed then return end
+	if state == Enum.UserInputState.Change then
+		camPos += camera.CFrame.LookVector * ((scale - 1) * 12)
+	end
+end)
+
+-- Camera & Mode Loop
+RunService.RenderStepped:Connect(function(dt: number)
+	if isPlayingValue.Value then
+		if camera.CameraType ~= Enum.CameraType.Custom then
+			camera.CameraType = Enum.CameraType.Custom
+			local char = player.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if hum then
+				camera.CameraSubject = hum
+			end
+		end
+		return
+	end
+
+	camera.CameraType = Enum.CameraType.Scriptable
+	local rot = CFrame.fromOrientation(camPitch, camYaw, 0)
+	local move = mobileMoveVec
+	if keysDown[Enum.KeyCode.W] then move += Vector3.new(0, 0, 1) end
+	if keysDown[Enum.KeyCode.S] then move += Vector3.new(0, 0, -1) end
+	if keysDown[Enum.KeyCode.A] then move += Vector3.new(-1, 0, 0) end
+	if keysDown[Enum.KeyCode.D] then move += Vector3.new(1, 0, 0) end
+	if keysDown[Enum.KeyCode.E] then move += Vector3.new(0, 1, 0) end
+	if keysDown[Enum.KeyCode.Q] then move += Vector3.new(0, -1, 0) end
+
+	if move.Magnitude > 0 then
+		local speed = 32 * dt
+		camPos += (rot.LookVector * move.Z + rot.RightVector * move.X + Vector3.new(0, move.Y, 0)) * speed
+		camPos = Vector3.new(camPos.X, math.max(1.5, camPos.Y), camPos.Z)
+	end
+	camera.CFrame = CFrame.new(camPos) * rot
+end)
+
+-- Sync Play/Stop UI State
+local function syncPlayState()
+	local playing = isPlayingValue.Value
+	playBtn.Text = playing and "■ Stop" or "▶ Play"
+	playBtn.BackgroundColor3 = playing and THEME.StopRed or THEME.PlayGreen
+	topScroll.Visible = not playing
+	toolboxPanel.Visible = (not playing) and toolboxOpen
+	rightPanel.Visible = (not playing) and propsOpen
+	flyPad.Visible = not playing
+	pickerModal.Visible = false
+	updateGizmos()
+end
+
+isPlayingValue.Changed:Connect(syncPlayState)
+
+actionEvent.OnClientEvent:Connect(function(cmd: string, data: any)
+	if cmd == "SelectInstance" and typeof(data) == "Instance" then
+		setSelected(data)
+		refreshExplorer()
+	end
+end)
+
+local function hookObjectsFolder(folder: Folder)
+	folder.ChildAdded:Connect(refreshExplorer)
+	folder.ChildRemoved:Connect(function(child)
+		if child == selectedInstance then
+			setSelected(nil)
+		end
+		refreshExplorer()
+	end)
+end
+
+hookObjectsFolder(getStudioObjects())
+Workspace.ChildAdded:Connect(function(child)
+	if child.Name == "StudioObjects" and child:IsA("Folder") then
+		hookObjectsFolder(child)
+		refreshExplorer()
+	end
+end)
+
+setTool("Select")
+syncPlayState()
+refreshExplorer()
+
+]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>
